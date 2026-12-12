@@ -1425,7 +1425,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     threads,
     routeThreadRef,
     routeKey: routeThreadKey,
-    projects: logicalProjectKeys,
   });
   // Unpin group also covers pinned members the outline hides (other projects, snoozed, settled),
   // since any of them would bring the group back to Pinned.
@@ -3875,7 +3874,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onUnpin={attemptUnpin}
                           onAcknowledgeWoke={acknowledgeWoke}
                           onFileDropThreads={handleThreadFileDrop}
-                          forkCount={forkCounts.get(threadKey)}
+                          // The tree already lists the forks.
+                          forkCount={forkTreeOutline ? undefined : forkCounts.get(threadKey)}
                           onShowForkTree={showForkTree}
                         />
                       );

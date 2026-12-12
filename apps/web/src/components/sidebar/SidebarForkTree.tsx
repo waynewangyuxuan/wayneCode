@@ -1,9 +1,5 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import {
-  groupDifferences,
-  type GroupDifferences,
-} from "@t3tools/client-runtime/state/thread-groups";
-import {
   deriveThreadForkTree,
   flattenThreadForkTree,
   type ThreadForkTreeNode,
@@ -25,15 +21,14 @@ export interface SidebarForkTreeOutline {
   readonly id: string;
   /** The forks of one source, which share a connector line. */
   readonly members: readonly Thread[];
-  readonly differences: GroupDifferences;
   readonly active: boolean;
+  readonly collapsed: false;
   readonly sharedWakeAt: null;
 }
 
 interface ForkTree {
   readonly nodes: ReadonlyArray<ThreadForkTreeNode<Thread>>;
   readonly count: number;
-  readonly differences: GroupDifferences | null;
 }
 
 /**
@@ -44,8 +39,6 @@ export function useSidebarForkTree(input: {
   readonly threads: ReadonlyArray<Thread>;
   readonly routeThreadRef: ScopedThreadRef | null;
   readonly routeKey: string | null;
-  /** The logical project of each `environmentId:projectId`. */
-  readonly projects: ReadonlyMap<string, string>;
 }): ForkTree | null {
   const { threads, routeThreadRef, routeKey } = input;
   const choice = useUiStateStore((store) => store.sidebarForkTree);
@@ -87,30 +80,18 @@ export function useSidebarForkTree(input: {
     threads.filter((thread) => thread.environmentId === shown.environmentId),
     shown.rootThreadId,
   );
-  const members = flattenThreadForkTree(nodes);
-  return {
-    nodes,
-    count: members.length,
-    differences:
-      members.length === 0
-        ? null
-        : groupDifferences(members, (thread) => {
-            const key = `${thread.environmentId}:${thread.projectId}`;
-            return input.projects.get(key) ?? key;
-          }),
-  };
+  return { nodes, count: flattenThreadForkTree(nodes).length };
 }
 
 function SidebarForkTreeRows(props: {
   nodes: ReadonlyArray<ThreadForkTreeNode<Thread>>;
-  differences: GroupDifferences;
   renderRow: (thread: Thread, outline: SidebarForkTreeOutline) => ReactNode;
 }) {
   const outline: SidebarForkTreeOutline = {
     id: FORK_TREE_ROW_ID,
     members: props.nodes.map((node) => node.thread),
-    differences: props.differences,
     active: false,
+    collapsed: false,
     sharedWakeAt: null,
   };
   return props.nodes.flatMap((node, index) => [
@@ -125,11 +106,7 @@ function SidebarForkTreeRows(props: {
           />
         )}
         <ul role="presentation" className="flex flex-col gap-px">
-          <SidebarForkTreeRows
-            nodes={node.forks}
-            differences={props.differences}
-            renderRow={props.renderRow}
-          />
+          <SidebarForkTreeRows nodes={node.forks} renderRow={props.renderRow} />
         </ul>
       </li>
     ),
@@ -161,13 +138,7 @@ export function SidebarForkTree(props: {
           </span>
         </button>
       </li>
-      {props.tree.differences === null ? null : (
-        <SidebarForkTreeRows
-          nodes={props.tree.nodes}
-          differences={props.tree.differences}
-          renderRow={props.renderRow}
-        />
-      )}
+      <SidebarForkTreeRows nodes={props.tree.nodes} renderRow={props.renderRow} />
     </>
   );
 }
