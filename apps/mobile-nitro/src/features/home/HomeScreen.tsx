@@ -1088,6 +1088,7 @@ function ChatsContent() {
       withoutSidebarRowItem(
         resolveSidebarRowLayout(preferences.threadRowLayout, MOBILE_DEFAULT_STORED_LAYOUT),
         "terminals",
+        "forks",
       ),
     [preferences.threadRowLayout],
   );

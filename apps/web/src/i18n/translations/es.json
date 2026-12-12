@@ -2649,6 +2649,7 @@
   "aa9d6b9fc5e5238a": "Issues vinculadas",
   "f6ee86dff72ea9ff": "Proveedor",
   "bbb06b41a032f146": "Subagentes en ejecución",
+  "8791eeaf40a46895": "Bifurcaciones",
   "62d0b7045746d0a3": "Hora y estado",
   "064952735a6b1186": "Espaciador",
   "671bbeb40c37e051": "Añadir flujos de trabajo dinámicos a la app móvil",
@@ -21485,6 +21486,16 @@
       {
         "one": [0, " subagente en ejecución"],
         "other": [0, " subagentes en ejecución"]
+      }
+    ]
+  ],
+  "3ab3c70b0f1a0916": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " bifurcación. Mostrar árbol de bifurcaciones"],
+        "other": [0, " bifurcaciones. Mostrar árbol de bifurcaciones"]
       }
     ]
   ],

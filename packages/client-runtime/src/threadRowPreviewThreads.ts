@@ -40,6 +40,8 @@ interface PreviewSpec {
   readonly remote: boolean;
   /** Running subagents; a thread waiting on them reads as Waiting, as in the sidebar. */
   readonly subagents: number;
+  /** Threads forked from this one. */
+  readonly forks?: number;
   readonly pinned?: boolean;
 }
 
@@ -49,6 +51,7 @@ export interface PreviewThread {
   readonly project: EnvironmentProject;
   readonly wokeAt: string | null;
   readonly remote: boolean;
+  readonly forks: number;
 }
 
 const TITLES = [
@@ -96,6 +99,7 @@ const EXAMPLES: ReadonlyArray<PreviewSpec> = [
     minutesAgo: 12,
     remote: true,
     subagents: 0,
+    forks: 2,
   },
   {
     title: 2,
@@ -357,6 +361,7 @@ function previewThread(
     project,
     wokeAt: spec.status === "woke" ? iso(now, 2) : null,
     pinned: spec.pinned === true,
+    forks: spec.forks ?? 0,
     remote: spec.remote,
   };
 }

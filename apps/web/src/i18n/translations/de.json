@@ -2664,6 +2664,7 @@
   "aa9d6b9fc5e5238a": "Verknüpfte Issues",
   "f6ee86dff72ea9ff": "Anbieter",
   "bbb06b41a032f146": "Laufende Subagenten",
+  "8791eeaf40a46895": "Forks",
   "62d0b7045746d0a3": "Zeit und Status",
   "064952735a6b1186": "Abstand",
   "671bbeb40c37e051": "Dynamische Workflows zur mobilen App hinzufügen",
@@ -21574,6 +21575,13 @@
         "one": [0, " Subagent läuft"],
         "other": [0, " Subagenten laufen"]
       }
+    ]
+  ],
+  "3ab3c70b0f1a0916": [
+    [
+      "count",
+      "plural",
+      { "one": [0, " Fork. Fork-Baum anzeigen"], "other": [0, " Forks. Fork-Baum anzeigen"] }
     ]
   ],
   "4eee0e126aaba815": "Aufgeweckt-Hinweis schließen",

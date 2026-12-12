@@ -3297,6 +3297,7 @@
   "aa9d6b9fc5e5238a": "Powiązane zgłoszenia",
   "f6ee86dff72ea9ff": "Dostawca",
   "bbb06b41a032f146": "Działające podagenty",
+  "8791eeaf40a46895": "Forki",
   "62d0b7045746d0a3": "Czas i status",
   "064952735a6b1186": "Odstęp",
   "671bbeb40c37e051": "Dodaj dynamiczne przepływy pracy do aplikacji mobilnej",
@@ -23071,6 +23072,18 @@
         "many": [0, " podagentów działa"],
         "one": [0, " podagent działa"],
         "other": [0, " podagenta działa"]
+      }
+    ]
+  ],
+  "3ab3c70b0f1a0916": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [0, " forki. Pokaż drzewo forków"],
+        "many": [0, " forków. Pokaż drzewo forków"],
+        "one": [0, " fork. Pokaż drzewo forków"],
+        "other": [0, " forka. Pokaż drzewo forków"]
       }
     ]
   ],

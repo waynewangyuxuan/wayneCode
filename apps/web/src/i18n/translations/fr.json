@@ -2658,6 +2658,7 @@
   "aa9d6b9fc5e5238a": "Tickets associés",
   "f6ee86dff72ea9ff": "Fournisseur",
   "bbb06b41a032f146": "Sous-agents en cours",
+  "8791eeaf40a46895": "Forks",
   "62d0b7045746d0a3": "Heure et statut",
   "064952735a6b1186": "Espace",
   "671bbeb40c37e051": "Ajouter des workflows dynamiques à l’app mobile",
@@ -21605,6 +21606,16 @@
       {
         "one": [0, " sous-agent en cours"],
         "other": [0, " sous-agents en cours"]
+      }
+    ]
+  ],
+  "3ab3c70b0f1a0916": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " fork. Afficher l’arbre des forks"],
+        "other": [0, " forks. Afficher l’arbre des forks"]
       }
     ]
   ],

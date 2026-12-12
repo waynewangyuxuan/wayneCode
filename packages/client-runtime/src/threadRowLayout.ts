@@ -19,6 +19,7 @@ export const SIDEBAR_ROW_ITEMS = [
     label: msg({ context: "the AI provider running a thread, shown as its logo" })`Provider`,
   },
   { id: "subagents", label: msg("Running subagents") },
+  { id: "forks", label: msg({ context: "threads forked from a thread, shown as a count" })`Forks` },
   // A thread's status, such as Working or Done, shows in the time's place.
   {
     id: "time",
@@ -75,7 +76,7 @@ type DefaultStoredLayout = Readonly<Record<SidebarRowLine, ReadonlyArray<string>
 
 // Stored as "id" or "id:form". Spacers may repeat; every other item appears once.
 // The card as it looked before rows could be arranged, so nobody's sidebar changes until they edit
-// it. Running subagents is new; it only shows while a thread runs some.
+// it. Running subagents and forks are new; each shows only on a thread that has some.
 const DEFAULT_STORED_LAYOUT: DefaultStoredLayout = {
   top: ["projectIcon", "projectName", "spacer", "time"],
   middle: ["title"],
@@ -84,6 +85,7 @@ const DEFAULT_STORED_LAYOUT: DefaultStoredLayout = {
     "spacer",
     "terminals",
     "subagents",
+    "forks",
     "pullRequest",
     "issues",
     "agents",
@@ -108,7 +110,7 @@ export const MOBILE_DEFAULT_STORED_LAYOUT: DefaultStoredLayout = {
   top: ["projectIcon", "title:wrap", "time"],
   middle: [],
   bottom: ["environment:wide", "spacer", "pullRequest", "agents"],
-  hidden: ["projectName", "branch:wide", "terminals", "subagents", "issues"],
+  hidden: ["projectName", "branch:wide", "terminals", "subagents", "forks", "issues"],
   keep: ["middle", "bottom"],
 };
 
@@ -284,9 +286,12 @@ export function insertSidebarRowSpacer(
 /** Hides an item without saving, as mobile does for terminals, which its list does not track. */
 export function withoutSidebarRowItem(
   layout: SidebarRowLayout,
-  id: SidebarRowItemId,
+  ...ids: ReadonlyArray<SidebarRowItemId>
 ): SidebarRowLayout {
-  return moveSidebarRowToken(layout, id, "hidden", Number.POSITIVE_INFINITY);
+  return ids.reduce(
+    (current, id) => moveSidebarRowToken(current, id, "hidden", Number.POSITIVE_INFINITY),
+    layout,
+  );
 }
 
 export type SidebarRowVisibleLine = Exclude<SidebarRowLine, "hidden">;

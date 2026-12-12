@@ -2643,6 +2643,7 @@
   "aa9d6b9fc5e5238a": "Issues vinculadas",
   "f6ee86dff72ea9ff": "Provedor",
   "bbb06b41a032f146": "Subagentes em execução",
+  "8791eeaf40a46895": "Forks",
   "62d0b7045746d0a3": "Tempo e status",
   "064952735a6b1186": "Espaçador",
   "671bbeb40c37e051": "Adicionar fluxos de trabalho dinâmicos ao app móvel",
@@ -21513,6 +21514,16 @@
       {
         "one": [0, " subagente em execução"],
         "other": [0, " subagentes em execução"]
+      }
+    ]
+  ],
+  "3ab3c70b0f1a0916": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [0, " fork. Mostrar árvore de forks"],
+        "other": [0, " forks. Mostrar árvore de forks"]
       }
     ]
   ],

@@ -14,6 +14,7 @@ import {
   ClockIcon,
   FolderIcon,
   GitBranchIcon,
+  GitForkIcon,
   GripVerticalIcon,
   LaptopIcon,
   PlusIcon,
@@ -829,6 +830,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
                 onUnsnooze={noop}
                 onUnpin={noop}
                 onAcknowledgeWoke={noop}
+                forkCount={sample.forks}
               />
             ))}
           </ul>
@@ -851,6 +853,7 @@ const ITEM_ICONS: Record<Exclude<SidebarRowItemId, "spacer">, typeof TypeIcon> =
   branch: GitBranchIcon,
   terminals: TerminalIcon,
   subagents: BotIcon,
+  forks: GitForkIcon,
   pullRequest: PullRequestGlyph.pullRequest,
   issues: IssueGlyph.issue,
   agents: CpuIcon,

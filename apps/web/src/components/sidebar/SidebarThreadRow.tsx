@@ -53,6 +53,7 @@ import {
   ClockIcon,
   FolderGit2Icon,
   GitBranchIcon,
+  GitForkIcon,
   MessageCircleQuestionIcon,
   PinIcon,
   PinOffIcon,
@@ -746,6 +747,9 @@ type SidebarThreadRowProps = {
   onUnpin: (threadRef: ScopedThreadRef) => void;
   onAcknowledgeWoke: (threadRef: ScopedThreadRef, visitedAt: string) => void;
   onFileDropThreads?: ((threadRef: ScopedThreadRef, files: File[]) => void) | undefined;
+  /** Threads forked from this one, among the threads the sidebar holds. */
+  forkCount?: number | undefined;
+  onShowForkTree?: ((threadRef: ScopedThreadRef) => void) | undefined;
   /** A sample row in the layout editor: no live git, pull request or issue lookups, no hover card. */
   preview?: boolean | undefined;
 };
@@ -1509,6 +1513,39 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         {runningSubagents}
       </SharedTooltipTrigger>
     ) : null;
+  const forkCount = props.forkCount ?? 0;
+  const forksLabel = gt`${plural(
+    { count: forkCount },
+    {
+      one: part`${n} fork. Show fork tree`,
+      other: part`${n} forks. Show fork tree`,
+    },
+  )}`;
+  const forksBadge =
+    forkCount > 0 ? (
+      <SharedTooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={forksLabel}
+            data-testid={`sidebar-fork-count-${thread.id}`}
+            className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-sm text-secondary-label text-xs outline-none hover:opacity-80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            onPointerDown={(event) => event.stopPropagation()}
+            onKeyDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              props.onShowForkTree?.(threadRef);
+            }}
+          />
+        }
+        side="top"
+        label={forksLabel}
+      >
+        <GitForkIcon aria-hidden className="size-3.5 shrink-0 text-icon-muted" />
+        {forkCount}
+      </SharedTooltipTrigger>
+    ) : null;
   // The status takes the time's place, wherever the layout puts the time.
   const statusNode = pendingSync ? (
     <PendingSyncLabel />
@@ -1610,6 +1647,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         return runningTerminalIds.length > 0 ? terminalStatusIcon : null;
       case "subagents":
         return subagentsBadge;
+      case "forks":
+        return forksBadge;
       case "pullRequest":
         return prBadge;
       case "issues":

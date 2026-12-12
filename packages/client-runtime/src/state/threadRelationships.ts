@@ -245,6 +245,21 @@ export function flattenThreadForkTree<Thread>(
   return nodes.flatMap((node) => [node.thread, ...flattenThreadForkTree(node.forks)]);
 }
 
+/** The forks under each thread of a tree, forks of forks included; a thread with none is left out. */
+export function countThreadForks<Thread>(
+  nodes: ReadonlyArray<ThreadForkTreeNode<Thread>>,
+): ReadonlyMap<Thread, number> {
+  const counts = new Map<Thread, number>();
+  const count = (level: ReadonlyArray<ThreadForkTreeNode<Thread>>): number =>
+    level.reduce((total, node) => {
+      const forks = count(node.forks);
+      if (forks > 0) counts.set(node.thread, forks);
+      return total + 1 + forks;
+    }, 0);
+  count(nodes);
+  return counts;
+}
+
 export function isParentThreadRelationship(
   edge: ThreadRelationshipEdge,
   currentThreadId: ThreadId,

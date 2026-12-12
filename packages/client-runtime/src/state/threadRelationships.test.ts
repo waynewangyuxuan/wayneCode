@@ -3,6 +3,7 @@ import { ThreadId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 
 import {
+  countThreadForks,
   deriveThreadForkTree,
   deriveThreadRelationshipGraph,
   flattenThreadForkTree,
@@ -223,6 +224,12 @@ describe("thread relationships", () => {
     expect(tree[0]?.forks.map((node: { thread: { id: ThreadId } }) => node.thread.id)).toEqual([
       "early-fork",
       "late-fork",
+    ]);
+    expect(
+      [...countThreadForks(tree)].map(([row, forks]) => [(row as { id: ThreadId }).id, forks]),
+    ).toEqual([
+      ["early-fork", 2],
+      ["root", 4],
     ]);
     expect(deriveThreadForkTree(threads, id("missing"))).toEqual([]);
   });

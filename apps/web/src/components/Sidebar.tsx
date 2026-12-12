@@ -180,7 +180,7 @@ import {
   useEnvironmentsWithScope,
 } from "../state/session";
 import { appAtomRegistry } from "../rpc/atomRegistry";
-import { canShowSidebarForkTree, showSidebarForkTree } from "../sidebarForkTree";
+import { canShowSidebarForkTree, countSidebarForks, showSidebarForkTree } from "../sidebarForkTree";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
@@ -1420,6 +1420,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       threadKeys: allOrderedThreadKeys,
       settledThreads,
     });
+  const forkCounts = countSidebarForks(threads);
   const forkTree = useSidebarForkTree({
     threads,
     routeThreadRef,
@@ -2162,6 +2163,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         );
       }
     })();
+  };
+  const showForkTree = (threadRef: ScopedThreadRef) => {
+    const thread = readThreadShell(threadRef);
+    if (thread === null) return;
+    showSidebarForkTree(thread);
+    // The tree lists the open thread's relatives, so the thread opens with it.
+    void navigateToThread(threadRef);
   };
   const attemptUnpin = (
     threadRef: ScopedThreadRef,
@@ -3242,9 +3250,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             void setThreadGroups(ungrouped([thread]));
             return;
           case "show-fork-tree":
-            showSidebarForkTree(thread);
-            // The tree lists the open thread's relatives, so the thread opens with it.
-            void navigateToThread(threadRef);
+            showForkTree(threadRef);
             return;
           case "popout":
             if (wasPoppedOut) closeThreadPopout(threadRef);
@@ -3869,6 +3875,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onUnpin={attemptUnpin}
                           onAcknowledgeWoke={acknowledgeWoke}
                           onFileDropThreads={handleThreadFileDrop}
+                          forkCount={forkCounts.get(threadKey)}
+                          onShowForkTree={showForkTree}
                         />
                       );
                     };
