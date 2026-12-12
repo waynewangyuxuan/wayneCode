@@ -6,7 +6,7 @@ import {
   type ScopedThreadRef,
 } from "@t3tools/contracts";
 import { useGT } from "gt-react";
-import { MessagesSquareIcon, QuoteIcon, Volume2Icon } from "lucide-react";
+import { CornerUpLeftIcon, MessagesSquareIcon, QuoteIcon, Volume2Icon } from "lucide-react";
 import { use, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { resolveShortcutCommand, type ShortcutMatchContext } from "~/keybindings";
@@ -32,6 +32,7 @@ export function AssistantSelectionToolbar({
   threadRef,
   onCite,
   getShortcutContext,
+  onCiteInParent,
   onAskInSideChat,
   readFromHere,
 }: {
@@ -39,6 +40,8 @@ export function AssistantSelectionToolbar({
   threadRef: ScopedThreadRef;
   onCite?: (citation: AssistantCitation, sourceAnchor: AssistantCitationSourceAnchor) => boolean;
   getShortcutContext?: ((target?: EventTarget | null) => ShortcutMatchContext) | undefined;
+  /** Cites the selection in the parent thread's draft; false keeps the selection. */
+  onCiteInParent?: (citation: AssistantCitation) => boolean;
   /** Starts a side chat whose unsent draft cites the selection; false keeps the selection. */
   onAskInSideChat?: (citation: AssistantCitation) => boolean;
   /** Reads a reply aloud from the start of the selection. */
@@ -232,6 +235,11 @@ export function AssistantSelectionToolbar({
     dismiss();
     return true;
   };
+  const citeInParent = () => {
+    if (tooLong || !onCiteInParent?.(selection.citation)) return;
+    view.getSelection()?.removeAllRanges();
+    dismiss();
+  };
   const askInSideChat = () => {
     if (tooLong || !onAskInSideChat?.(selection.citation)) return;
     view.getSelection()?.removeAllRanges();
@@ -245,7 +253,7 @@ export function AssistantSelectionToolbar({
     view.getSelection()?.removeAllRanges();
     dismiss();
   };
-  if (!onCite && !onAskInSideChat && !readable) return null;
+  if (!onCite && !onCiteInParent && !onAskInSideChat && !readable) return null;
   return createPortal(
     <div
       ref={toolbarRef}
@@ -276,6 +284,12 @@ export function AssistantSelectionToolbar({
           {tooLong
             ? gt`Shorten selection`
             : gt({ context: "verb, button that quotes the selected text" })`Cite`}
+        </Button>
+      ) : null}
+      {onCiteInParent ? (
+        <Button type="button" size="sm" variant="ghost" disabled={tooLong} onClick={citeInParent}>
+          <CornerUpLeftIcon aria-hidden="true" />
+          {gt`Cite in parent thread`}
         </Button>
       ) : null}
       {onAskInSideChat ? (

@@ -680,6 +680,8 @@ interface ComposerDraftStoreState {
   clearDraftThread: (threadRef: ComposerThreadTarget) => void;
   setStickyModelSelection: (modelSelection: ModelSelection | null | undefined) => void;
   setPrompt: (threadRef: ComposerThreadTarget, prompt: string) => void;
+  /** Adds text after what the draft holds; the thread need not be on screen. */
+  appendPrompt: (threadRef: ComposerThreadTarget, text: string) => void;
   setTerminalContexts: (threadRef: ComposerThreadTarget, contexts: TerminalContextDraft[]) => void;
   setModelSelection: (
     threadRef: ComposerThreadTarget,
@@ -3443,6 +3445,13 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
             }
             return { draftsByThreadKey: nextDraftsByThreadKey };
           });
+        },
+        appendPrompt: (threadRef, text) => {
+          const threadKey = resolveComposerDraftKey(get(), threadRef);
+          if (!threadKey || text.length === 0) return;
+          const prompt = get().draftsByThreadKey[threadKey]?.prompt ?? "";
+          const boundary = prompt.length > 0 && !/\s$/.test(prompt) ? " " : "";
+          get().setPrompt(threadRef, `${prompt}${boundary}${text}`);
         },
         setTerminalContexts: (threadRef, contexts) => {
           const threadKey = resolveComposerDraftKey(get(), threadRef);

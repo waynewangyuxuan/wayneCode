@@ -6602,6 +6602,7 @@
   "7ce4baaec52762dd": "Vuelve a la ventana principal para iniciar un chat lateral.",
   "04c97ae61f290b83": "Los chats laterales empiezan después del primer mensaje.",
   "48b6684ebd5e0190": "Disponible cuando el worktree del hilo esté configurado.",
+  "0a7d1065d3c429cf": ["Citado en ", ["title"]],
   "f8abce94738017ae": "No se pudo compactar el contexto.",
   "b5c3bd0f05b3cde3": "El chat no está listo para aceptar entradas ahora mismo.",
   "a4207f6bc2774754": [
@@ -9389,6 +9390,7 @@
   "9e1e62e0dcb6c4a6": "Citar la selección en el cuadro de mensaje",
   "3f14c9a413fb5094": "Acortar selección",
   "66181bbbc33b88fc": "Citar",
+  "f0d873450901ddeb": "Citar en el hilo principal",
   "b6b373dd217d8ca9": "Preguntar en chat lateral",
   "b4e94c16db1d9373": "subagente",
   "a296bc3c238859b9": "comando",

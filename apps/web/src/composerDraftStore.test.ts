@@ -410,6 +410,22 @@ describe("composerDraftStore file attachments", () => {
   });
 });
 
+describe("composerDraftStore appendPrompt", () => {
+  const threadId = ThreadId.make("thread-append");
+  const threadRef = scopeThreadRef(TEST_ENVIRONMENT_ID, threadId);
+
+  beforeEach(resetComposerDraftStore);
+
+  it("starts a draft, then adds after what it holds with one separating space", () => {
+    const store = useComposerDraftStore.getState();
+    store.appendPrompt(threadRef, "first ");
+    store.appendPrompt(threadRef, "second");
+    store.appendPrompt(threadRef, "third");
+
+    expect(draftFor(threadId, TEST_ENVIRONMENT_ID)?.prompt).toBe("first second third");
+  });
+});
+
 describe("composerDraftStore terminal contexts", () => {
   const threadId = ThreadId.make("thread-dedupe");
   const threadRef = scopeThreadRef(TEST_ENVIRONMENT_ID, threadId);

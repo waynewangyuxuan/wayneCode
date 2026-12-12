@@ -1125,6 +1125,13 @@ export default function ChatView(props: ChatViewProps) {
       ? scopeThreadRef(activeThread.environmentId, activeThread.lineage.parentThreadId)
       : null;
   const sideChatParent = useQuietThreadShell(sideChatParentRef);
+  // A side chat is a fork too, so one ref covers both.
+  const forkParentRef =
+    activeThread?.lineage.relationshipToParent === "fork" &&
+    activeThread.lineage.parentThreadId !== null
+      ? scopeThreadRef(activeThread.environmentId, activeThread.lineage.parentThreadId)
+      : null;
+  const forkParent = useQuietThreadShell(forkParentRef);
   const parentThreadLink = (() => {
     if (sideChatParentRef !== null) {
       const title = sideChatParent?.title ?? gt`Parent thread`;
@@ -3408,6 +3415,17 @@ export default function ChatView(props: ChatViewProps) {
   const askInSideChatStable = useStableCallback((citation: AssistantCitation) =>
     sideChat.openDraft(formatAssistantCitationForComposer(citation)),
   );
+  // The parent's composer may not be mounted, so the citation goes to its stored draft.
+  const citeInParentStable = useStableCallback((citation: AssistantCitation) => {
+    if (forkParentRef === null || forkParent === null) return false;
+    useComposerDraftStore
+      .getState()
+      .appendPrompt(forkParentRef, formatAssistantCitationForComposer(citation));
+    if (!embedded) {
+      toastManager.add({ type: "success", title: gt`Cited in ${{ title: forkParent.title }}` });
+    }
+    return true;
+  });
   const openSurfaceInMainView = useOpenSurfaceInMainView(activeThreadRef);
   const sendSideChatStable = useStableCallback(sideChat.open);
   const { onConfirmRevertStable, onForkFromRunStable, onRevertTimelineTurnStable } =
@@ -4123,6 +4141,9 @@ export default function ChatView(props: ChatViewProps) {
                   citationHistory={citationHistory}
                   onCiteAssistantText={citeAssistantTextStable}
                   getShortcutContext={getShortcutContextStable}
+                  {...(forkParent !== null && forkParent.deletedAt === null
+                    ? { onCiteAssistantTextInParent: citeInParentStable }
+                    : {})}
                   {...(sideChat.available && sideChatDisabledReason === null
                     ? { onAskAssistantTextInSideChat: askInSideChatStable }
                     : {})}

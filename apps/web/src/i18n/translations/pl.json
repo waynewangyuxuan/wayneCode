@@ -7335,6 +7335,7 @@
   "7ce4baaec52762dd": "Wróć do głównego okna, aby uruchomić czat boczny.",
   "04c97ae61f290b83": "Czaty boczne uruchamiają się po pierwszej wiadomości.",
   "48b6684ebd5e0190": "Dostępne po skonfigurowaniu worktree wątku.",
+  "0a7d1065d3c429cf": ["Zacytowano w ", ["title"]],
   "f8abce94738017ae": "Nie udało się skompaktować kontekstu.",
   "b5c3bd0f05b3cde3": "Czat nie jest teraz gotowy do przyjmowania danych wejściowych.",
   "a4207f6bc2774754": [
@@ -10348,6 +10349,7 @@
   "9e1e62e0dcb6c4a6": "Zacytuj zaznaczenie w kompozytorze",
   "3f14c9a413fb5094": "Skróć zaznaczenie",
   "66181bbbc33b88fc": "Zacytuj",
+  "f0d873450901ddeb": "Cytuj w wątku nadrzędnym",
   "b6b373dd217d8ca9": "Zapytaj w czacie bocznym",
   "b4e94c16db1d9373": "subagent",
   "a296bc3c238859b9": "polecenie",
