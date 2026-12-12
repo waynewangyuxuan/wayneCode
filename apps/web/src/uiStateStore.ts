@@ -1,5 +1,5 @@
 import { Debouncer } from "@tanstack/react-pacer";
-import { PullRequestMergeMethod } from "@t3tools/contracts";
+import { PullRequestMergeMethod, type EnvironmentId, type ThreadId } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
 import { create } from "zustand";
 import { normalizeProjectPathForComparison } from "@t3tools/client-runtime/state/projects";
@@ -47,6 +47,12 @@ export interface UiEndpointState {
 
 export interface UiPullRequestState {
   pullRequestMergeMethod: PullRequestMergeMethod;
+}
+
+/** The fork tree the sidebar lists in place of every thread. Each choice is a new object. */
+export interface SidebarForkTree {
+  readonly environmentId: EnvironmentId;
+  readonly rootThreadId: ThreadId;
 }
 
 export interface UiState
@@ -361,11 +367,14 @@ export function reorderProjects(
 }
 
 interface UiStateStore extends UiState {
+  /** Kept for the session only: a reload returns to every thread. */
+  sidebarForkTree: SidebarForkTree | null;
   markThreadVisited: (threadId: string, visitedAt: string) => void;
   markThreadUnread: (threadId: string, latestTurnCompletedAt: string | null | undefined) => void;
   setDefaultAdvertisedEndpointKey: (key: string | null) => void;
   setSidebarProjectScopeKeys: (projectKeys: readonly string[]) => void;
   setPullRequestMergeMethod: (method: PullRequestMergeMethod) => void;
+  setSidebarForkTree: (tree: SidebarForkTree | null) => void;
   setProjectExpanded: (projectIds: string | readonly string[], expanded: boolean) => void;
   reorderProjects: (
     currentProjectOrder: readonly string[],
@@ -376,6 +385,7 @@ interface UiStateStore extends UiState {
 
 export const useUiStateStore = create<UiStateStore>((set) => ({
   ...readPersistedState(),
+  sidebarForkTree: null,
   markThreadVisited: (threadId, visitedAt) =>
     set((state) => markThreadVisited(state, threadId, visitedAt)),
   markThreadUnread: (threadId, latestTurnCompletedAt) =>
@@ -385,6 +395,7 @@ export const useUiStateStore = create<UiStateStore>((set) => ({
   setSidebarProjectScopeKeys: (projectKeys) =>
     set((state) => setSidebarProjectScopeKeys(state, projectKeys)),
   setPullRequestMergeMethod: (method) => set((state) => setPullRequestMergeMethod(state, method)),
+  setSidebarForkTree: (tree) => set({ sidebarForkTree: tree }),
   setProjectExpanded: (projectIds, expanded) =>
     set((state) => setProjectExpanded(state, projectIds, expanded)),
   reorderProjects: (currentProjectOrder, draggedProjectIds, targetProjectIds) =>

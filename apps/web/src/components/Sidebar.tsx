@@ -114,6 +114,11 @@ import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
 import {
+  SidebarForkTree,
+  useSidebarForkTree,
+  type SidebarForkTreeOutline,
+} from "./sidebar/SidebarForkTree";
+import {
   buildProjectGroups,
   memberIconFallbacks,
   pickableProjectGroups,
@@ -175,6 +180,7 @@ import {
   useEnvironmentsWithScope,
 } from "../state/session";
 import { appAtomRegistry } from "../rpc/atomRegistry";
+import { canShowSidebarForkTree, showSidebarForkTree } from "../sidebarForkTree";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
@@ -1414,6 +1420,12 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       threadKeys: allOrderedThreadKeys,
       settledThreads,
     });
+  const forkTree = useSidebarForkTree({
+    threads,
+    routeThreadRef,
+    routeKey: routeThreadKey,
+    projects: logicalProjectKeys,
+  });
   // Unpin group also covers pinned members the outline hides (other projects, snoozed, settled),
   // since any of them would bring the group back to Pinned.
   const pinnedThreadsByGroup = threadGroups(
@@ -3167,6 +3179,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 ? { grouped: !!thread.group }
                 : {}),
               branch: thread.branch ?? null,
+              canShowForkTree: canShowSidebarForkTree(thread),
               isPinned,
               isSettled,
               isSnoozed,
@@ -3227,6 +3240,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "ungroup":
             void setThreadGroups(ungrouped([thread]));
+            return;
+          case "show-fork-tree":
+            showSidebarForkTree(thread);
+            // The tree lists the open thread's relatives, so the thread opens with it.
+            void navigateToThread(threadRef);
             return;
           case "popout":
             if (wasPoppedOut) closeThreadPopout(threadRef);
@@ -3725,13 +3743,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       section: SidebarSection,
                       // The tree row of the project folder this row sits in.
                       folderRow?: string,
+                      // A fork tree row draws as a group's row, whatever group the thread is in.
+                      forkTreeOutline?: SidebarForkTreeOutline,
                     ) => {
                       const threadKey = scopedThreadKey(
                         scopeThreadRef(thread.environmentId, thread.id),
                       );
                       const isCard =
                         section === "active" || section === "pinned" || section === "working";
-                      const outline = outlines.get(threadKey);
+                      const outline = forkTreeOutline ?? outlines.get(threadKey);
                       const rowVariant = outline
                         ? "outline"
                         : folderRow
@@ -3747,6 +3767,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           sortableId={threadKey}
                           contextDrag={isContextDrag}
                           sortableDisabled={
+                            forkTreeOutline !== undefined ||
                             renamingThreadKey === threadKey ||
                             !draggableThreadKeys.has(threadKey) ||
                             optimisticDrop !== null
@@ -3851,6 +3872,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         />
                       );
                     };
+                    if (forkTree !== null) {
+                      return (
+                        <SidebarForkTree
+                          tree={forkTree}
+                          renderRow={(thread, forkTreeOutline) =>
+                            renderThreadRow(
+                              thread,
+                              // The shell leaves out only older settled threads.
+                              sectionByThreadKey.get(threadShellKey(thread)) ?? "settled",
+                              undefined,
+                              forkTreeOutline,
+                            )
+                          }
+                        />
+                      );
+                    }
                     const from =
                       isContextDrag || draggedOutline ? null : (dragState?.activeSection ?? null);
                     const items: ReactNode[] = [

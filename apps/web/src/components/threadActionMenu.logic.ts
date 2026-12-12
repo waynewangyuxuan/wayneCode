@@ -8,6 +8,7 @@ export type ThreadActionMenuId =
   | "find"
   | "popout"
   | "new-thread-on-branch"
+  | "show-fork-tree"
   | "turn-into-project"
   | "project-settings"
   | "pin"
@@ -115,6 +116,8 @@ export interface ThreadActionMenuState {
   /** The groups this thread can join. */
   readonly groups?: ReadonlyArray<ThreadGroup>;
   readonly branch: string | null;
+  /** The thread has forks or is one. */
+  readonly canShowForkTree?: boolean;
   readonly isPinned: boolean;
   readonly isSettled: boolean;
   readonly autoSettleEnabled: boolean;
@@ -168,6 +171,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "hand-off",
     "popout",
     "new-thread-on-branch",
+    "show-fork-tree",
     "project-settings",
     "mark-unread",
     "share-guest",
@@ -646,6 +650,9 @@ export function buildThreadActionMenuItems(
             disabled: state.isRunning,
           },
         ]
+      : []),
+    ...(state.canShowForkTree
+      ? [{ id: "show-fork-tree" as const, label: resolve(msg("Show fork tree")), icon: "git-fork" }]
       : []),
     ...(state.canTurnIntoProject
       ? [

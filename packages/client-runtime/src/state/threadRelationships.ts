@@ -1,11 +1,12 @@
 import {
+  isListedThreadLineage,
   isOrchestrationV2WorkActive,
   type OrchestrationV2ThreadShell,
   type ThreadId,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 
-import type { ThreadStructure } from "./models.ts";
+import type { EnvironmentThreadShell, ThreadStructure } from "./models.ts";
 
 export type ThreadRelationshipKind = "parent" | "fork" | "subagent" | "transfer";
 
@@ -181,6 +182,67 @@ export function immediateThreadRelationships(
   }
 
   return rows;
+}
+
+export interface ThreadForkTreeNode<Thread> {
+  readonly thread: Thread;
+  readonly forks: ReadonlyArray<ThreadForkTreeNode<Thread>>;
+}
+
+/**
+ * The fork tree under a root: the listed threads that share it, each under the thread it forked
+ * from, oldest first. Side chats and subagents stay in their parent's view, so a fork of one sits
+ * under the nearest listed ancestor.
+ */
+export function deriveThreadForkTree<
+  Thread extends Pick<
+    EnvironmentThreadShell,
+    "id" | "lineage" | "forkedFrom" | "createdAt" | "archivedAt"
+  >,
+>(
+  threads: ReadonlyArray<Thread>,
+  rootThreadId: ThreadId,
+): ReadonlyArray<ThreadForkTreeNode<Thread>> {
+  const family = new Map<ThreadId, Thread>();
+  for (const thread of threads) {
+    if (thread.lineage.rootThreadId === rootThreadId && !family.has(thread.id)) {
+      family.set(thread.id, thread);
+    }
+  }
+  const isRow = (thread: Thread) =>
+    thread.archivedAt === null && isListedThreadLineage(thread.lineage);
+  const sourceOf = (thread: Thread) =>
+    thread.forkedFrom?.type === "run" ? thread.forkedFrom.threadId : thread.lineage.parentThreadId;
+  const forksBySource = new Map<ThreadId | null, Thread[]>();
+  for (const thread of family.values()) {
+    if (!isRow(thread)) continue;
+    const visited = new Set<ThreadId>([thread.id]);
+    let sourceId = sourceOf(thread);
+    while (sourceId !== null && !visited.has(sourceId)) {
+      const source = family.get(sourceId);
+      if (source === undefined || isRow(source)) break;
+      visited.add(sourceId);
+      sourceId = sourceOf(source);
+    }
+    const key =
+      sourceId !== null && family.has(sourceId) && !visited.has(sourceId) ? sourceId : null;
+    forksBySource.set(key, [...(forksBySource.get(key) ?? []), thread]);
+  }
+  const nodes = (sourceId: ThreadId | null): ReadonlyArray<ThreadForkTreeNode<Thread>> =>
+    [...(forksBySource.get(sourceId) ?? [])]
+      .sort(
+        (left, right) =>
+          left.createdAt.localeCompare(right.createdAt) || left.id.localeCompare(right.id),
+      )
+      .map((thread) => ({ thread, forks: nodes(thread.id) }));
+  return nodes(null);
+}
+
+/** Every thread of a fork tree, each source before its forks. */
+export function flattenThreadForkTree<Thread>(
+  nodes: ReadonlyArray<ThreadForkTreeNode<Thread>>,
+): ReadonlyArray<Thread> {
+  return nodes.flatMap((node) => [node.thread, ...flattenThreadForkTree(node.forks)]);
 }
 
 export function isParentThreadRelationship(

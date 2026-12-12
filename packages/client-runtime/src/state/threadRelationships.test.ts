@@ -3,7 +3,9 @@ import { ThreadId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 
 import {
+  deriveThreadForkTree,
   deriveThreadRelationshipGraph,
+  flattenThreadForkTree,
   immediateThreadRelationships,
   resolveMergeBackTargetThreadId,
   selectLatestSubagentsByChildThread,
@@ -177,6 +179,52 @@ describe("thread relationships", () => {
         },
       } as never),
     ).toBeNull();
+  });
+
+  it("nests forks under their source and leaves side chats, subagents and archived forks out", () => {
+    const id = (value: string) => ThreadId.make(value);
+    const thread = (
+      value: string,
+      parent: string | null,
+      minute: number,
+      extra: { sideChat?: true; subagent?: true; archived?: true } = {},
+    ) => ({
+      id: id(value),
+      createdAt: `2026-01-01T00:0${minute}:00.000Z`,
+      archivedAt: extra.archived ? "2026-01-02T00:00:00.000Z" : null,
+      forkedFrom: null,
+      lineage: {
+        rootThreadId: id(value === "other" ? "other" : "root"),
+        parentThreadId: parent === null ? null : id(parent),
+        relationshipToParent: parent === null ? null : extra.subagent ? "subagent" : "fork",
+        ...(extra.sideChat ? { sideChat: true } : {}),
+      },
+    });
+    const threads = [
+      thread("late-fork", "root", 5),
+      thread("root", null, 0),
+      thread("early-fork", "root", 1),
+      thread("nested-fork", "early-fork", 2),
+      thread("side-chat", "early-fork", 3, { sideChat: true }),
+      thread("fork-of-side-chat", "side-chat", 4),
+      thread("subagent", "root", 3, { subagent: true }),
+      thread("archived-fork", "root", 3, { archived: true }),
+      thread("other", null, 0),
+    ] as never;
+
+    const tree = deriveThreadForkTree(threads, id("root"));
+    expect(flattenThreadForkTree(tree).map((row: { id: ThreadId }) => row.id)).toEqual([
+      "root",
+      "early-fork",
+      "nested-fork",
+      "fork-of-side-chat",
+      "late-fork",
+    ]);
+    expect(tree[0]?.forks.map((node: { thread: { id: ThreadId } }) => node.thread.id)).toEqual([
+      "early-fork",
+      "late-fork",
+    ]);
+    expect(deriveThreadForkTree(threads, id("missing"))).toEqual([]);
   });
 });
 
