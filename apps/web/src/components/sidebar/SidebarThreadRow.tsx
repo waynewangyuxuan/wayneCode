@@ -1926,6 +1926,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             {hostPressureIcon}
             {multiline || !shows("terminals") ? null : terminalStatusIcon}
             {multiline || !shows("issues") ? null : issueBadge}
+            {multiline || !shows("forks") ? null : forksBadge}
             {isRegeneratingTitle ? (
               <span role="status" className="sr-only">
                 <T>Regenerating title</T>
