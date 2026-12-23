@@ -4,7 +4,7 @@ import {
   flattenThreadForkTree,
   type ThreadForkTreeNode,
 } from "@t3tools/client-runtime/state/thread-relationships";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { T } from "gt-react";
 import { ArrowLeftIcon, GitForkIcon } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
